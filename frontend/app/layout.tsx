@@ -3,9 +3,9 @@ import { DM_Sans, Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { AppFooter } from "@/components/chrome/app-footer";
+import { AuthProviders } from "@/components/auth-providers";
 import { AppNav } from "@/components/chrome/app-nav";
-import { AuthStateSync } from "@/components/auth-state-sync";
-import { NotificationProvider } from "@/components/notification-center";
+import { AUTH_ENABLED } from "@/lib/site-mode";
 
 import "./globals.css";
 import "./tokens.css";
@@ -34,12 +34,19 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" className={`${playfair.variable} ${dmSans.variable}`}>
       <body className="app-body">
-        <AuthStateSync />
-        <NotificationProvider>
-          <AppNav />
-          <main className="site-main">{children}</main>
-          <AppFooter />
-        </NotificationProvider>
+        {AUTH_ENABLED ? (
+          <AuthProviders>
+            <AppNav />
+            <main className="site-main">{children}</main>
+            <AppFooter />
+          </AuthProviders>
+        ) : (
+          <>
+            <AppNav />
+            <main className="site-main">{children}</main>
+            <AppFooter />
+          </>
+        )}
       </body>
     </html>
   );

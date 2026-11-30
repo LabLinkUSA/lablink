@@ -66,9 +66,11 @@
 
 .progressBar {
   height: 100%;
-  width: 0%;
+  width: 100%;
   background: #10c79a;
-  transition: width 0.1s linear;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.1s linear;
 }
 
 /* Hero */
@@ -1136,5 +1138,31 @@
   .teamCard:hover .teamPhoto {
     transition: none;
     transform: none;
+  }
+}
+
+/* Phones and touch devices: drop GPU-heavy effects that cost frames while scrolling.
+   Decorative loops stop (orbs, float, dashed connector), blur-behind is replaced by the
+   existing near-opaque fill, and hover-only will-change layers are released. Desktop is unchanged. */
+@media (max-width: 760px), (hover: none) {
+  .heroOrb,
+  .heroOrbDashed,
+  .heroFloat,
+  .flowDash,
+  .ctaOrbOuterSpin,
+  .ctaOrbInnerRing,
+  .ctaOrbInnerSpin {
+    animation: none;
+  }
+
+  .fieldCaption {
+    backdrop-filter: none;
+  }
+
+  .heroPrimary,
+  .heroSecondary,
+  .ctaPrimary,
+  .ctaSecondary {
+    will-change: auto;
   }
 }

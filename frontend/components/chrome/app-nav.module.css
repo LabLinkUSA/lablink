@@ -133,3 +133,18 @@
     opacity: 1;
   }
 }
+
+/* Phones and touch devices: backdrop blur on a fixed bar is re-rendered every scroll frame
+   (notably on iOS Safari). Use a denser solid fill instead. */
+@media (max-width: 760px), (hover: none) {
+  .navLogo,
+  .navPill {
+    backdrop-filter: none;
+    background: rgba(20, 48, 42, 0.86);
+  }
+
+  .sheet,
+  .accountMenu {
+    backdrop-filter: none;
+  }
+}

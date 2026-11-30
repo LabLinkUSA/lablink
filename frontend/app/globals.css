@@ -49,6 +49,14 @@ body.app-body::after {
   background: rgba(20, 48, 42, 0.08);
 }
 
+/* Phones and touch devices: the fixed, blurred background blobs (~3% visible) cost compositing on every scroll frame. */
+@media (max-width: 760px), (hover: none) {
+  body.app-body::before,
+  body.app-body::after {
+    display: none;
+  }
+}
+
 a {
   color: inherit;
   text-decoration: none;

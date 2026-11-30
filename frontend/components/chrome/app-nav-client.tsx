@@ -1,15 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { NotificationBell } from "@/components/notification-center";
 import { cx } from "@/components/ui/cx";
 import { AUTH_ENABLED, contactHref } from "@/lib/site-mode";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import styles from "./app-nav.module.css";
+
+// Loaded only for signed-in users so the Supabase client stays out of the public-page bundle.
+const NotificationBell = dynamic(() => import("@/components/notification-center").then((m) => m.NotificationBell));
 import { activeHref, type NavLink, type NavModel } from "./nav-model";
 
 function useEscape(active: boolean, onEscape: () => void) {
@@ -67,6 +69,7 @@ export function AppNavClient({ model }: { model: NavModel }) {
   async function signOut() {
     setSigningOut(true);
     try {
+      const { createSupabaseBrowserClient } = await import("@/lib/supabase/browser");
       const { error } = await createSupabaseBrowserClient().auth.signOut({ scope: "local" });
       if (error) throw error;
       window.location.replace("/");
@@ -107,7 +110,7 @@ export function AppNavClient({ model }: { model: NavModel }) {
   return (
     <header className={cx(styles.nav, isHome && styles.navHome, signedOutHome && styles.navHomeSignedOut)}>
       <Link href={model.brandHref} className={styles.navLogo} aria-label="LabLink home">
-        <img src="/lablink-header-logo.png" alt="LabLink" width={6837} height={1079} fetchPriority="high" className={styles.logoImage} />
+        <img src="/lablink-header-logo.png" alt="LabLink" width={600} height={95} fetchPriority="high" className={styles.logoImage} />
       </Link>
       <nav aria-label="Primary" className={styles.navPill}>
         <div className={styles.desktopLinks}>{linkList}</div>

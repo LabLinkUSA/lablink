@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { AUTH_ENABLED } from "@/lib/site-mode";
 
 import { getAccessToken } from "@/lib/auth";
 import type {
@@ -56,8 +57,9 @@ async function fetchAuthedJson<T>(path: string, init?: RequestInit): Promise<T |
   });
 }
 
+// While auth is paused nobody can be signed in: skip the cookie read + backend call so public pages can be static.
 export const getCurrentProfile = cache(async (): Promise<AuthenticatedUser | null> =>
-  fetchAuthedJson<AuthenticatedUser>("/auth/me"),
+  AUTH_ENABLED ? fetchAuthedJson<AuthenticatedUser>("/auth/me") : null,
 );
 
 export async function getPublicListings(): Promise<Listing[]> {

@@ -1,18 +1,18 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { authCtaHref } from "@/lib/site-mode";
 
 import styles from "./home-page-redesign.module.css";
 
 const fieldPhotos = [
-  { src: "/home-photo-bethesda-exterior.jpg", alt: "Outside Hospital Bethesda", caption: "Hospital Bethesda — Quetzaltenango" },
-  { src: "/home-photo-medical-team.jpg", alt: "With the medical team", caption: "With the Hospital Bethesda medical team" },
-  { src: "/home-photo-equipment-lab.jpg", alt: "Assessing equipment in the hospital lab", caption: "Assessing equipment in the hospital lab" },
+  { src: "/home-photo-bethesda-exterior.jpg", small: "/home-photo-bethesda-exterior-500.jpg", alt: "Outside Hospital Bethesda", caption: "Hospital Bethesda — Quetzaltenango" },
+  { src: "/home-photo-medical-team.jpg", small: "/home-photo-medical-team-500.jpg", alt: "With the medical team", caption: "With the Hospital Bethesda medical team" },
+  { src: "/home-photo-equipment-lab.jpg", small: "/home-photo-equipment-lab-500.jpg", alt: "Assessing equipment in the hospital lab", caption: "Assessing equipment in the hospital lab" },
   {
-    src: "/home-photo-yale-new-haven.jpg",
+    src: "/home-photo-yale-new-haven.jpg", small: "/home-photo-yale-new-haven-500.jpg",
     alt: "Collecting surplus supplies at Yale New Haven Hospital",
     caption: "Collecting surplus at Yale New Haven Hospital",
   },
@@ -60,6 +60,16 @@ const teamItems = [
 
 const RING_LENGTH = 326.7;
 
+// Count-up formats, keyed by the element's data-count attribute. Each receives eased progress 0..1.
+const COUNT_FORMATS: Record<string, (v: number) => string> = {
+  heroMoved: (v) => `$${Math.round(80 * v)}K`,
+  moved: (v) => `$${Math.round(80 * v)}K`,
+  labs: (v) => `${Math.round(400 * v)}+`,
+  schools: (v) => String(Math.round(3 * v)),
+  bethesda: (v) => `$${Math.round(6 * v)}K`,
+  pct: (v) => `${Math.round(46 * v)}%`,
+};
+
 function Highlight({ children }: { children: string }) {
   return (
     <span data-hl="" className={styles.hl}>
@@ -84,7 +94,6 @@ function delay(seconds: number): CSSProperties {
 
 export function HomePageRedesign() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [counters, setCounters] = useState({ k: 0, im: 0, pk: 0 });
 
   useEffect(() => {
     const root = rootRef.current;
@@ -105,11 +114,15 @@ export function HomePageRedesign() {
       cleanups.push(() => el.removeEventListener(type, handler));
     }
 
-    function tween(key: "k" | "im" | "pk", duration: number, wait: number) {
+    function tween(group: "k" | "im" | "pk", duration: number, wait: number) {
+      const targets = q(`[data-count-group="${group}"]`);
       const t0 = performance.now() + wait;
       const step = (now: number) => {
         const p = Math.min(1, Math.max(0, (now - t0) / duration));
-        setCounters((current) => ({ ...current, [key]: 1 - Math.pow(1 - p, 3) }));
+        const eased = 1 - Math.pow(1 - p, 3);
+        targets.forEach((el) => {
+          el.textContent = COUNT_FORMATS[el.dataset.count ?? ""](eased);
+        });
         if (p < 1) {
           frames.push(requestAnimationFrame(step));
         }
@@ -221,7 +234,7 @@ export function HomePageRedesign() {
       const vh = window.innerHeight;
       const dh = document.documentElement.scrollHeight - vh;
       if (progress) {
-        progress.style.width = `${dh > 0 ? (sy / dh) * 100 : 0}%`;
+        progress.style.transform = `scaleX(${dh > 0 ? sy / dh : 0})`;
       }
     };
     onScroll();
@@ -295,16 +308,6 @@ export function HomePageRedesign() {
     };
   }, []);
 
-  const { k, im, pk } = counters;
-  const heroMoved = `$${Math.round(80 * k)}K`;
-  const pct = `${Math.round(46 * pk)}%`;
-  const impactValues = {
-    moved: `$${Math.round(80 * im)}K`,
-    labs: `${Math.round(400 * im)}+`,
-    schools: String(Math.round(3 * im)),
-    bethesda: `$${Math.round(6 * im)}K`,
-  };
-
   return (
     <div ref={rootRef} className={styles.home}>
       <div className={styles.progressTrack}>
@@ -358,7 +361,14 @@ export function HomePageRedesign() {
 
         <div data-tilt="" className={styles.heroMedia}>
           <a href="#team" aria-label="About us" className={styles.heroCard}>
-            <img src="/home-hero-team.jpg" alt="The LabLink team" className={styles.heroImage} />
+            <img
+              src="/home-hero-team.jpg"
+              alt="The LabLink team"
+              width={1100}
+              height={733}
+              fetchPriority="high"
+              className={styles.heroImage}
+            />
             <div className={styles.heroShade} />
             <div className={styles.heroCardFooter}>
               <div className={styles.heroCardTitle}>The team</div>
@@ -366,7 +376,9 @@ export function HomePageRedesign() {
             </div>
           </a>
           <div className={styles.heroFloat}>
-            <div className={styles.heroFloatValue}>{heroMoved}</div>
+            <div className={styles.heroFloatValue} data-count-group="k" data-count="heroMoved">
+              {COUNT_FORMATS.heroMoved(0)}
+            </div>
             <div className={styles.heroFloatLabel}>equipment moved</div>
           </div>
         </div>
@@ -415,7 +427,9 @@ export function HomePageRedesign() {
                     className={styles.ringProgress}
                   />
                 </svg>
-                <div className={styles.ringValue}>{pct}</div>
+                <div className={styles.ringValue} data-count-group="pk" data-count="pct">
+                  {COUNT_FORMATS.pct(0)}
+                </div>
               </div>
               <div>
                 <div className={styles.statCardTitle}>of needed equipment</div>
@@ -470,7 +484,15 @@ export function HomePageRedesign() {
                 style={{ "--d": `${index * 0.12}s` } as CSSProperties}
               >
                 <div className={styles.fieldClip}>
-                  <img src={photo.src} alt={photo.alt} className={styles.coverImage} />
+                  <img
+                    src={photo.src}
+                    srcSet={`${photo.small} 500w, ${photo.src} 1000w`}
+                    sizes="(max-width: 1100px) 45vw, 490px"
+                    alt={photo.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className={styles.coverImage}
+                  />
                   <figcaption className={styles.fieldCaption}>{photo.caption}</figcaption>
                 </div>
               </figure>
@@ -494,7 +516,9 @@ export function HomePageRedesign() {
                 className={`${styles.impactCard} ${styles.reveal24}`}
                 style={{ transitionDelay: `${index * 0.08}s, 0s` }}
               >
-                <div className={styles.impactValue}>{impactValues[item.key]}</div>
+                <div className={styles.impactValue} data-count-group="im" data-count={item.key}>
+                  {COUNT_FORMATS[item.key](0)}
+                </div>
                 <div className={styles.impactLabel}>{item.label}</div>
                 <div className={styles.impactSub}>{item.sublabel}</div>
               </div>
