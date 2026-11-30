@@ -20,6 +20,7 @@
 }
 
 .navLogo {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   padding: 8px 14px;
@@ -36,7 +37,6 @@
 
 .logoImage {
   display: block;
-  max-width: 100%;
   height: 30px;
   width: auto;
 }
@@ -109,12 +109,21 @@
   .sheet { display: none; }
 }
 
-/* Off the homepage the pill holds the menu button + Sign in; keep Sign in on one line. */
-.nav:not(.navHomeSignedOut) .navSignIn { white-space: nowrap; }
+/* Keep the pill CTA (Sign in / Contact us) on one line. */
+.navSignIn { white-space: nowrap; }
 
 /* The signed-out homepage keeps the export's full pill at every width. */
 .navHomeSignedOut .desktopLinks { display: contents; }
 .navHomeSignedOut .menuButton { display: none; }
+
+/* Phones: logo + full pill don't fit, so the homepage collapses Mission/Team into the menu sheet. */
+@media (max-width: 560px) {
+  .nav { padding-inline: 16px; gap: 10px; }
+  .navLogo { padding: 8px 12px; }
+  .logoImage { height: clamp(18px, 5.6vw, 26px); }
+  .navHomeSignedOut .desktopLinks { display: none; }
+  .navHomeSignedOut .menuButton { display: inline-block; }
+}
 
 @keyframes fadeIn {
   from {

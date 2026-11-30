@@ -82,7 +82,10 @@ export function AppNavClient({ model }: { model: NavModel }) {
     const key = `${item.label}-${item.href}`;
     if (item.href.startsWith("#")) {
       return (
-        <a key={key} href={item.href} className={className} aria-current={active ? "page" : undefined} onClick={(event) => scrollToHash(event, item.href)}>
+        <a key={key} href={item.href} className={className} aria-current={active ? "page" : undefined} onClick={(event) => {
+          scrollToHash(event, item.href);
+          setMenuOpen(false);
+        }}>
           {item.label}
         </a>
       );
