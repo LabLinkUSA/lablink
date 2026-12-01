@@ -363,9 +363,11 @@ export function HomePageRedesign() {
           <a href="#team" aria-label="About us" className={styles.heroCard}>
             <img
               src="/home-hero-team.jpg"
+              srcSet="/home-hero-team-640.jpg 640w, /home-hero-team.jpg 960w"
+              sizes="(max-width: 560px) calc(100vw - 32px), 520px"
               alt="The LabLink team"
-              width={1100}
-              height={733}
+              width={960}
+              height={1200}
               fetchPriority="high"
               className={styles.heroImage}
             />
