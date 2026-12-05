@@ -20,17 +20,17 @@ const fieldPhotos = [
 
 const impactItems = [
   { key: "moved", label: "Equipment value", sublabel: "Donated & in verified stock" },
-  { key: "labs", label: "Yale labs", sublabel: "Contacted as donor partners" },
-  { key: "schools", label: "Schools served", sublabel: "5 more in active pipeline" },
-  { key: "bethesda", label: "Hospital Bethesda", sublabel: "Clinical equipment to Guatemala" },
+  { key: "labs", label: "Research labs", sublabel: "Across 5 institutions" },
+  { key: "schools", label: "School districts", sublabel: "Across 20+ schools" },
+  { key: "bethesda", label: "Donated internationally", sublabel: "To LCIM hospitals" },
 ] as const;
 
 const teamItems = [
   {
     photo: "/team-josh-shin.jpg",
     name: "Josh Shin",
-    role: "Co-Head",
-    bio: "LabLink's operational backbone. Leads lab outreach, partner coordination, and logistics on the ground. Co-led the Guatemala volunteer medical trip that sparked LabLink's global mission.",
+    role: "Founder & Co-Head",
+    bio: "Built LabLink from the ground up and leads its multi-school expansion. Directs hospital outreach and oversees the LCIM hospital mission program to connect surplus equipment with clinical care.",
   },
   {
     photo: "/team-sebastian-cuervo.jpg",
@@ -65,7 +65,7 @@ const COUNT_FORMATS: Record<string, (v: number) => string> = {
   heroMoved: (v) => `$${Math.round(80 * v)}K`,
   moved: (v) => `$${Math.round(80 * v)}K`,
   labs: (v) => `${Math.round(400 * v)}+`,
-  schools: (v) => String(Math.round(3 * v)),
+  schools: (v) => `${Math.round(3 * v)}+`,
   bethesda: (v) => `$${Math.round(6 * v)}K`,
   pct: (v) => `${Math.round(46 * v)}%`,
 };
